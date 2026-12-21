@@ -2,25 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Github, Mail, MapPin, Users, GitFork } from 'lucide-react';
 import { GitHubProfile } from '../types';
-import { fetchProfile } from '../utils/api';
+import { fetchProfile, STATIC_PROFILE } from '../utils/api';
 
 export const Hero: React.FC = () => {
-  const [profile, setProfile] = useState<GitHubProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Render instantly with static details; refresh live GitHub counts in the background.
+  const [profile, setProfile] = useState<GitHubProfile>(STATIC_PROFILE);
 
   useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        const data = await fetchProfile();
-        setProfile(data);
-      } catch (error) {
-        console.error('Failed to fetch profile:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProfile();
+    fetchProfile()
+      .then((data) =>
+        setProfile((prev) => ({
+          ...prev,
+          avatar_url: data.avatar_url || prev.avatar_url,
+          public_repos: data.public_repos ?? prev.public_repos,
+          followers: data.followers ?? prev.followers,
+        }))
+      )
+      .catch((error) => console.error('Failed to fetch profile:', error));
   }, []);
 
   const containerVariants = {
@@ -28,8 +26,8 @@ export const Hero: React.FC = () => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.3,
-        duration: 0.8
+        staggerChildren: 0.08,
+        duration: 0.3
       }
     }
   };
@@ -39,21 +37,9 @@ export const Hero: React.FC = () => {
     visible: {
       y: 0,
       opacity: 1,
-      transition: { duration: 0.6, ease: "easeOut" }
+      transition: { duration: 0.4, ease: "easeOut" }
     }
   };
-
-  if (loading) {
-    return (
-      <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 dark:from-gray-950 dark:via-blue-950 dark:to-purple-950">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          className="w-16 h-16 border-4 border-blue-400 border-t-transparent rounded-full"
-        />
-      </section>
-    );
-  }
 
   return (
     <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 dark:from-gray-950 dark:via-blue-950 dark:to-purple-950 relative overflow-hidden px-4 sm:px-6">
@@ -91,8 +77,11 @@ export const Hero: React.FC = () => {
           className="mb-8"
         >
           <motion.img
-            src={profile?.avatar_url || "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=400"}
-            alt="Profile"
+            src={profile.avatar_url || "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=400"}
+            alt="Muhammad Bilal Ishaque"
+            width={128}
+            height={128}
+            fetchPriority="high"
             className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full mx-auto border-4 border-blue-400 shadow-2xl shadow-blue-400/50"
             whileHover={{ scale: 1.1, rotate: 5 }}
             transition={{ type: "spring", stiffness: 300 }}
@@ -104,7 +93,7 @@ export const Hero: React.FC = () => {
           className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-3 sm:mb-4"
         >
           <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-            {profile?.name || 'Bilal Ishaque'}
+            {profile.name || 'Bilal Ishaque'}
           </span>
         </motion.h1>
 
@@ -112,14 +101,14 @@ export const Hero: React.FC = () => {
           variants={itemVariants}
           className="text-lg sm:text-xl md:text-2xl text-gray-300 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-2"
         >
-          {profile?.bio || 'Full Stack Developer & Tech Enthusiast'}
+          {profile.bio || 'Full Stack Developer & Tech Enthusiast'}
         </motion.p>
 
         <motion.div
           variants={itemVariants}
           className="flex flex-wrap justify-center items-center gap-3 sm:gap-4 md:gap-6 mb-8 sm:mb-10 md:mb-12 text-gray-300"
         >
-          {profile?.location && (
+          {profile.location && (
             <div className="flex items-center gap-2">
               <MapPin className="w-5 h-5 text-blue-400" />
               <span>{profile.location}</span>
@@ -127,11 +116,11 @@ export const Hero: React.FC = () => {
           )}
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-green-400" />
-            <span>{profile?.followers || 0} followers</span>
+            <span>{profile.followers || 0} followers</span>
           </div>
           <div className="flex items-center gap-2">
             <GitFork className="w-5 h-5 text-purple-400" />
-            <span>{profile?.public_repos || 0} repositories</span>
+            <span>{profile.public_repos || 0} repositories</span>
           </div>
         </motion.div>
 
@@ -140,7 +129,7 @@ export const Hero: React.FC = () => {
           className="flex flex-wrap justify-center gap-3 sm:gap-4"
         >
           <motion.a
-            href={profile?.html_url || '#'}
+            href={profile.html_url || '#'}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 md:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-semibold hover:shadow-2xl hover:shadow-blue-500/50 transition-all duration-300 text-sm sm:text-base"

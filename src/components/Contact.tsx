@@ -50,14 +50,14 @@ export const Contact: React.FC = () => {
     {
       icon: MapPin,
       label: 'Location',
-      value: 'Available Worldwide',
+      value: 'Riyadh, Saudi Arabia',
       href: null
     }
   ];
 
   const socialLinks = [
     { icon: Github, href: 'https://github.com/Bilalishaquee', label: 'GitHub' },
-    { icon: Linkedin, href: 'https://www.linkedin.com/in/bilal-ishaquee-228a58235/', label: 'LinkedIn' },
+    { icon: Linkedin, href: 'https://www.linkedin.com/in/bilal-ishaquee/', label: 'LinkedIn' },
     { icon: Twitter, href: 'https://x.com/mughalbilal270?s=21', label: 'Twitter' }
   ];
 

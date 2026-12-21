@@ -6,26 +6,13 @@ import { fetchProjects } from '../utils/api';
 import { featuredProjects } from '../utils/featuredProjects';
 
 export const Projects: React.FC = () => {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Featured projects render immediately; GitHub repos are appended when they arrive.
+  const [projects, setProjects] = useState<Project[]>(featuredProjects);
 
   useEffect(() => {
-    const loadProjects = async () => {
-      try {
-        const data = await fetchProjects();
-        // Combine GitHub projects with featured projects
-        const allProjects = [...featuredProjects, ...data];
-        setProjects(allProjects);
-      } catch (err) {
-        setError('Failed to load projects');
-        console.error('Error loading projects:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProjects();
+    fetchProjects()
+      .then((data) => setProjects([...featuredProjects, ...data]))
+      .catch((err) => console.error('Error loading projects:', err));
   }, []);
 
   const containerVariants = {
@@ -63,35 +50,6 @@ export const Projects: React.FC = () => {
   };
   
 
-
-  if (loading) {
-    return (
-      <section id="projects" className="py-20 bg-white dark:bg-gray-900">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              className="inline-block w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full"
-            />
-            <p className="mt-4 text-gray-600 dark:text-gray-300">Loading projects...</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section id="projects" className="py-20 bg-white dark:bg-gray-900">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center">
-            <p className="text-red-500">{error}</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id="projects" className="py-12 sm:py-16 md:py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
