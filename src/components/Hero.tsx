@@ -4,6 +4,14 @@ import { Github, Mail, MapPin, Users, GitFork } from 'lucide-react';
 import { GitHubProfile } from '../types';
 import { fetchProfile, STATIC_PROFILE } from '../utils/api';
 
+const PARTICLES = Array.from({ length: 30 }, () => ({
+  left: Math.random() * 100,
+  top: Math.random() * 100,
+  dx: Math.random() * 200 - 100,
+  dy: Math.random() * 200 - 100,
+  duration: Math.random() * 5 + 5,
+}));
+
 export const Hero: React.FC = () => {
   // Render instantly with static details; refresh live GitHub counts in the background.
   const [profile, setProfile] = useState<GitHubProfile>(STATIC_PROFILE);
@@ -43,24 +51,18 @@ export const Hero: React.FC = () => {
 
   return (
     <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 dark:from-gray-950 dark:via-blue-950 dark:to-purple-950 relative overflow-hidden px-4 sm:px-6">
-      {/* Animated background particles */}
-      <div className="absolute inset-0">
-        {[...Array(50)].map((_, i) => (
-          <motion.div
+      {/* Animated background particles (pure CSS, GPU-composited) */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        {PARTICLES.map((p, i) => (
+          <span
             key={i}
-            className="absolute w-1 h-1 bg-blue-400 rounded-full opacity-30"
-            animate={{
-              x: [0, Math.random() * 200 - 100],
-              y: [0, Math.random() * 200 - 100],
-            }}
-            transition={{
-              duration: Math.random() * 5 + 5,
-              repeat: Infinity,
-              repeatType: "reverse",
-            }}
+            className="hero-particle absolute w-1 h-1 bg-blue-400 rounded-full opacity-30"
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              left: `${p.left}%`,
+              top: `${p.top}%`,
+              animationDuration: `${p.duration}s`,
+              ['--dx' as string]: `${p.dx}px`,
+              ['--dy' as string]: `${p.dy}px`,
             }}
           />
         ))}
@@ -68,7 +70,7 @@ export const Hero: React.FC = () => {
 
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={false}
         animate="visible"
         className="text-center max-w-4xl mx-auto relative z-10 w-full"
       >
